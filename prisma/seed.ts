@@ -109,7 +109,8 @@ async function main() {
     for (const p of old) await removeImage(p.id);
     await db.photo.deleteMany({ where: { userId: demo.id } });
   }
-  if ((await db.photo.count({ where: { userId: demo.id } })) === 0) {
+  // SKIP_DEMO=1: faqat foydalanuvchilar yaratiladi, demo suratlar yaratilmaydi (Vercel/Blob uchun qulay).
+  if (process.env.SKIP_DEMO !== "1" && (await db.photo.count({ where: { userId: demo.id } })) === 0) {
     let i = 0;
     let stock = 0;
     for (const d of DEMOS) {
