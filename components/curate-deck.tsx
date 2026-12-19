@@ -1,0 +1,91 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useT } from "@/lib/i18n/client";
+
+export type QueuePhoto = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  width: number;
+  height: number;
+  author: { name: string; username: string };
+};
+
+export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
+  const t = useT();
+  const [index, setIndex] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const photo = photos[index];
+
+  const vote = useCallback(
+    async (value: 1 | -1) => {
+      if (!photo || busy) return;
+      setBusy(true);
+      setNote("");
+      try {
+        const res = await fetch(`/api/photos/${photo.id}/vote`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ value }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) return setNote(j.error ?? t("err.generic"));
+        setNote(j.status === "PUBLISHED" ? t("curate.nowPublished") : j.status === "REJECTED" ? t("curate.nowRejected") : t("curate.voted"));
+        setIndex((i) => i + 1);
+      } finally {
+        setBusy(false);
+      }
+    },
+    [photo, busy, t],
+  );
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || e.metaKey || e.ctrlKey) return;
+      if (e.key === "y" || e.key === "ArrowRight") vote(1);
+      if (e.key === "n" || e.key === "ArrowLeft") vote(-1);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [vote]);
+
+  if (!photo) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <h1 className="font-serif text-3xl">{t("curate.emptyTitle")}</h1>
+        <p className="mt-2 text-muted">{t("curate.emptyText")}</p>
+        {note && <p className="mt-4 text-sm">{note}</p>}
+        <Link href="/gallery" className="btn btn-ghost mt-8">{t("curate.back")}</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-[calc(100dvh-3.25rem)] flex-col lg:h-dvh">
+      <div className="grid min-h-0 flex-1 place-items-center bg-soft p-2 sm:p-6">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img key={photo.id} src={`/media/${photo.id}.jpg`} alt={photo.title} className="max-h-full max-w-full object-contain" />
+      </div>
+      <div className="grid items-center gap-3 border-t border-line px-4 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-6 sm:px-6">
+        <button type="button" onClick={() => vote(-1)} disabled={busy} className="btn btn-ghost order-2 sm:order-none">
+          {t("curate.reject")} <kbd className="text-xs text-muted">N</kbd>
+        </button>
+        <div className="min-w-0 text-center">
+          <p className="truncate font-medium">{photo.title}</p>
+          <p className="truncate text-sm text-muted">
+            {photo.author.name} · {t(`cat.${photo.category}`)} · {index + 1} / {photos.length}
+          </p>
+          {note && <p role="status" className="text-xs text-danger">{note}</p>}
+        </div>
+        <button type="button" onClick={() => vote(1)} disabled={busy} className="btn btn-primary order-3 sm:order-none">
+          <span className="dot" /> {t("curate.publish")} <kbd className="text-xs opacity-60">Y</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}

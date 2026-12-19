@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Neon: DATABASE_URL = pooled (-pooler) manzil, DIRECT_URL = to'g'ridan-to'g'ri manzil (migratsiyalar uchun).
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// role: MEMBER | CURATOR | ADMIN
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  username     String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("MEMBER")
+  createdAt    DateTime @default(now())
+  photos       Photo[]
+  votes        Vote[]
+  likes        Like[]
+  comments     Comment[]
+}
+
+// status: PENDING | PUBLISHED | REJECTED
+model Photo {
+  id          String    @id
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String    @default("")
+  category    String
+  width       Int
+  height      Int
+  status      String    @default("PENDING")
+  createdAt   DateTime  @default(now())
+  publishedAt DateTime?
+  // Bosh kuratorlar mukofotlagan bo'lsa, sana shu yerda (1x.com dagi "Awarded" kabi).
+  awardedAt   DateTime?
+  // Mukofot turi: gold | silver | bronze. awardedAt bor-u awardType bo'sh bo'lsa, "gold" deb hisoblanadi.
+  awardType   String?
+  votes       Vote[]
+  likes       Like[]
+  comments    Comment[]
+
+  @@index([status, publishedAt])
+  @@index([status, awardedAt])
+  @@index([userId])
+}
+
+// value: 1 = publish, -1 = decline
+model Vote {
+  id        String   @id @default(cuid())
+  photoId   String
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  curatorId String
+  curator   User     @relation(fields: [curatorId], references: [id], onDelete: Cascade)
+  value     Int
+  createdAt DateTime @default(now())
+
+  @@unique([photoId, curatorId])
+}
+
+model Like {
+  photoId   String
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([photoId, userId])
+  @@index([userId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  photoId   String
+  photo     Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([photoId, createdAt])
+}
+
+model Setting {
+  key   String @id
+  value String
+}
