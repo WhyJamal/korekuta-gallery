@@ -5,12 +5,14 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { DEFAULT_HERO } from "@/lib/landing-defaults";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-type Props = { heroId: string | null; title: string; text: string; tagline: string; cta: string; href: string };
+// heroId endi ishlatilmaydi: hero har doim o'zimizning public/landing/hero.jpg rasmini ko'rsatadi (foydalanuvchi suratlari emas).
+type Props = { heroId?: string | null; title: string; text: string; tagline: string; cta: string; href: string };
 
-export function Hero({ heroId, title, text, tagline, cta, href }: Props) {
+export function Hero({ title, text, tagline, cta, href }: Props) {
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -37,12 +39,8 @@ export function Hero({ heroId, title, text, tagline, cta, href }: Props) {
       style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 86%)" }}
     >
       <div data-bg className="absolute inset-x-0 -top-[8%] h-[116%] will-change-transform">
-        {heroId ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={`/media/${heroId}.jpg`} alt="" className="size-full object-cover grayscale" />
-        ) : (
-          <div className="size-full bg-soft" />
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={DEFAULT_HERO} alt="" className="size-full object-cover grayscale" />
         <div className="absolute inset-0 bg-bg/60" />
       </div>
       <div className="relative flex min-h-[inherit] items-center justify-center px-6 pb-40 pt-28 lg:justify-end lg:pr-24">

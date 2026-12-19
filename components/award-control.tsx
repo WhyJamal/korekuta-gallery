@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AWARD_TYPES } from "@/lib/constants";
 import { useT } from "@/lib/i18n/client";
+import { useAwardState } from "./award-state";
 
 // Kurator/admin uchun: mukofot turini tanlash yoki olib tashlash.
 export function AwardControl({ id, value, onChanged }: { id: string; value: string | null; onChanged?: (type: string | null) => void }) {
@@ -11,18 +12,28 @@ export function AwardControl({ id, value, onChanged }: { id: string; value: stri
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const award = useAwardState();
 
   async function change(next: string) {
     const type = next === "" ? null : next;
     setBusy(true);
     setError("");
-    const res = await fetch(`/api/photos/${id}/award`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type }),
-    });
+    award?.start();
+    // Skelet juda tez yonib-o'chib qolmasligi uchun kamida ~600ms ko'rsatamiz.
+    const [res] = await Promise.all([
+      fetch(`/api/photos/${id}/award`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type }),
+      }).catch(() => null),
+      new Promise((r) => setTimeout(r, 600)),
+    ]);
     setBusy(false);
-    if (!res.ok) return setError((await res.json().catch(() => ({}))).error ?? t("err.generic"));
+    if (!res || !res.ok) {
+      award?.fail();
+      return setError(res ? (await res.json().catch(() => ({}))).error ?? t("err.generic") : t("err.generic"));
+    }
+    award?.finish(type);
     onChanged?.(type);
     router.refresh();
   }

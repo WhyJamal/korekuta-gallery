@@ -6,7 +6,7 @@ import type { GalleryItem } from "@/lib/gallery";
 import type { PhotoDetail } from "@/lib/photo-detail";
 import { useT } from "@/lib/i18n/client";
 import { AwardBadge } from "./badges";
-import { AwardedSeal } from "./awarded-seal";
+import { AwardProvider, AwardShowcase } from "./award-state";
 import { AwardControl } from "./award-control";
 import { LikeButton } from "./like-button";
 
@@ -93,6 +93,7 @@ export function FlowDetail({ id, onPatch, onRemove, onClose }: Props) {
   const textBtn = "text-sm text-muted hover:text-fg disabled:opacity-50";
   return (
     <div className="mx-auto max-w-3xl px-2 pb-14 pt-8">
+      <AwardProvider initial={d.award}>
       <div className="flex flex-col items-center text-center">
         <h2 className="text-[1.7rem] font-light leading-tight">{d.title}</h2>
         <p className="mt-3 text-sm">
@@ -122,14 +123,10 @@ export function FlowDetail({ id, onPatch, onRemove, onClose }: Props) {
           <button type="button" onClick={onClose} className={textBtn}>{t("flow.close")}</button>
         </div>
         {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
-        {d.award && (
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <AwardedSeal type={d.award} />
-            <p className="max-w-[16rem] text-sm">{t(`award.${d.award}Note`)}</p>
-          </div>
-        )}
+        <AwardShowcase />
         {d.description && <p className="mt-8 max-w-[65ch] whitespace-pre-line leading-relaxed">{d.description}</p>}
       </div>
+      </AwardProvider>
 
       <section aria-label={t("comments.title")} className="mx-auto mt-12 max-w-xl">
         {d.comments.length === 0 ? (

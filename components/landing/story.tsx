@@ -4,13 +4,16 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { DEFAULT_STORY } from "@/lib/landing-defaults";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-type Props = { photo: { id: string; title: string; width: number; height: number } | null; title: string; text: string };
+// photo endi ishlatilmaydi: tik surat har doim o'zimizning public/landing/story.jpg rasmi (foydalanuvchi suratlari emas).
+type Props = { photo?: { id: string; title: string; width: number; height: number } | null; title: string; text: string };
 
 // Qora bo'lim: tik surat ochilib (clip-path) boradi, matn so'zma-so'z yorishadi (skroll bilan).
-export function Story({ photo, title, text }: Props) {
+export function Story({ title, text }: Props) {
+  const img = DEFAULT_STORY;
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -45,19 +48,17 @@ export function Story({ photo, title, text }: Props) {
   return (
     <section ref={root} className="relative z-10 -mt-20 bg-black px-6 pb-28 pt-16 text-white lg:-mt-28">
       <div className="mx-auto flex max-w-5xl flex-col items-center gap-12 lg:flex-row lg:justify-between lg:gap-20">
-        {photo && (
-          <div className="overflow-hidden lg:-mt-40">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              data-img
-              src={`/media/${photo.id}-t.webp`}
-              alt={photo.title}
-              width={photo.width}
-              height={photo.height}
-              className="h-[26rem] w-auto max-w-[18rem] object-cover will-change-transform lg:h-[30rem]"
-            />
-          </div>
-        )}
+        <div className="overflow-hidden lg:-mt-40">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            data-img
+            src={img.src}
+            alt={img.title}
+            width={img.width}
+            height={img.height}
+            className="h-[26rem] w-auto max-w-[18rem] object-cover will-change-transform lg:h-[30rem]"
+          />
+        </div>
         <div data-copy className="max-w-md lg:text-left">
           <h2 className="font-serif text-5xl leading-tight">{title}</h2>
           <p className="mt-6 text-[1.1rem] font-medium leading-snug">

@@ -8,7 +8,7 @@ import { AwardControl } from "@/components/award-control";
 import { DeletePhoto } from "@/components/delete-photo";
 import { GalleryGrid } from "@/components/gallery-grid";
 import { LikeButton } from "@/components/like-button";
-import { AwardedSeal } from "@/components/awarded-seal";
+import { AwardProvider, AwardShowcase } from "@/components/award-state";
 import { AwardBadge } from "@/components/badges";
 import { Comments } from "@/components/comments";
 import { StatusLabel } from "@/components/status-label";
@@ -56,6 +56,7 @@ export default async function PhotoPage({ params }: Props) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/media/${photo.id}.jpg`} alt={photo.title} width={photo.width} height={photo.height} className="h-auto w-full sm:max-h-[calc(100dvh-7rem)] sm:w-auto sm:max-w-full" />
       </div>
+      <AwardProvider initial={award ?? null}>
       <div className="mx-auto flex max-w-3xl flex-col items-center px-4 pt-10 text-center">
         <h1 className="text-[1.7rem] font-light leading-tight">{photo.title}</h1>
         <p className="mt-3 self-stretch px-[7vw] text-left text-sm sm:self-auto sm:px-0 sm:text-center">
@@ -72,14 +73,10 @@ export default async function PhotoPage({ params }: Props) {
           {canAward && <AwardControl id={photo.id} value={award} />}
           {canDelete && <DeletePhoto id={photo.id} redirectTo="/my" />}
         </div>
-        {award && (
-          <div className="mt-8 flex flex-col items-center gap-3">
-            <AwardedSeal type={award} />
-            <p className="max-w-[16rem] text-sm">{t(`award.${award}Note`)}</p>
-          </div>
-        )}
+        <AwardShowcase />
         {photo.description && <p className="mt-8 max-w-[65ch] whitespace-pre-line leading-relaxed">{photo.description}</p>}
       </div>
+      </AwardProvider>
       {published && (
         <div className="mt-14">
           <Comments photoId={photo.id} viewer={user ? { id: user.id, role: user.role } : null} />
