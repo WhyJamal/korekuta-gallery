@@ -65,13 +65,23 @@ export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
     );
   }
 
+  // Juda uzun (tik) suratda ramka ham rasm bilan birga uzayadi va sahifa skroll bo'ladi; qolgan suratlar ekranga sig'adi.
+  const tall = photo.width / photo.height < 0.75;
   return (
-    <div className="flex h-[calc(100dvh-3.25rem)] flex-col lg:h-dvh">
-      <div className="grid min-h-0 flex-1 place-items-center bg-soft p-2 sm:p-6">
+    <div className="flex min-h-dvh flex-col">
+      <div className={`flex flex-1 justify-center bg-soft p-2 sm:p-6 ${tall ? "items-start" : "items-center"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={photo.id} src={`/media/${photo.id}.jpg`} alt={photo.title} className="max-h-full max-w-full object-contain" />
+        <img
+          key={photo.id}
+          src={`/media/${photo.id}.jpg`}
+          alt={photo.title}
+          width={photo.width}
+          height={photo.height}
+          className={tall ? "h-auto max-w-full" : "h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full object-contain"}
+        />
       </div>
-      <div className="grid items-center gap-3 border-t border-line px-4 py-3 sm:grid-cols-[auto_1fr_auto] sm:gap-6 sm:px-6">
+      {/* Buyruqlar doim ekran pastida ko'rinib turadi (uzun rasmda ham yuqorida qolib ketmaydi). */}
+      <div className="sticky bottom-0 z-10 grid items-center gap-3 border-t border-line bg-bg px-4 py-3 max-lg:pb-24 sm:grid-cols-[auto_1fr_auto] sm:gap-6 sm:px-6">
         <button type="button" onClick={() => vote(-1)} disabled={busy} className="btn btn-ghost order-2 sm:order-none">
           {t("curate.reject")} <kbd className="text-xs text-muted">N</kbd>
         </button>
