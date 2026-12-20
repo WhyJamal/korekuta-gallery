@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 // Kirmagan mehmonlar uchun bosh sahifa. Kirganlar to'g'ridan-to'g'ri galereyaga o'tadi.
 export default async function Landing() {
   const user = await getUser();
-  if (user) redirect("/gallery");
+  //if (user) redirect("/gallery");
   const [{ t }, { hero, story, wall }, needed] = await Promise.all([getT(), getLandingPhotos(), getVotesNeeded()]);
 
   const steps = [
