@@ -15,16 +15,28 @@ const Burger = () => (
 
 const wide = () => window.matchMedia("(min-width: 1024px)").matches;
 
-// Keng ekranda chap panel. Surat ochilganda (surat sahifasi yoki galereyada ochiq surat) panel yo'qoladi: faqat ekranga
+// Keng ekranda chap panel. Galereyada surat ochilganda (Flow) panel yo'qoladi: faqat ekranga
 // qotirilgan menyu belgisi qoladi. Belgi ustiga kursor olib borilsa, xuddi o'sha panel chapdan silliq siljib chiqadi.
 // Tor ekranda: suzuvchi MENU tugmasi va to'liq ekranli menyu.
 export function SidebarShell({ children }: { children: ReactNode }) {
   const t = useT();
   const pathname = usePathname();
   const { photoOpen } = useChrome();
-  const collapsed = pathname.startsWith("/photo/") || photoOpen;
+  const collapsed = photoOpen;
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname, collapsed]);
+  // Yig'ilgan panel ochiq bo'lsa, tashqariga bosilganda yopiladi (sensorli ekranlarda mouseleave bo'lmaydi).
+  useEffect(() => {
+    if (!open || !collapsed) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wide()) return;
+      const el = e.target as Element;
+      if (el.closest?.("aside") || el.closest?.("[data-sidebar-trigger]")) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open, collapsed]);
   // Telefonda menyu ochiq bo'lganda orqadagi sahifa skroll qilinmaydi.
   useEffect(() => {
     if (!open || wide()) return;
@@ -43,7 +55,11 @@ export function SidebarShell({ children }: { children: ReactNode }) {
     : "lg:sticky lg:top-0 lg:h-dvh lg:w-[15.1rem] lg:shrink-0 lg:overflow-y-auto lg:border-b-0";
 
   return (
-    <>
+    <div className="contents" onMouseLeave={() => collapsed && wide() && setOpen(false)}>
+      {/* Logo kompyuterda ham, telefonda ham doim shu joyda turadi (fonsiz): panel/menyu uning orqasidan kirib-chiqadi. */}
+      <Link href="/" aria-label={t("nav.home")} className="fixed left-6 top-7 z-[55] inline-block text-fg lg:top-8 lg:z-40">
+        <Logo className="h-7 w-auto" />
+      </Link>
       {collapsed && (
         <button
           type="button"
@@ -53,20 +69,24 @@ export function SidebarShell({ children }: { children: ReactNode }) {
           aria-label={t("nav.menu")}
           aria-expanded={open}
           aria-controls="site-nav"
-          className="fixed left-4 top-6 z-20 hidden size-14 place-items-center text-fg lg:grid"
+          data-sidebar-trigger
+          className={`fixed left-8 top-[4.75rem] z-20 hidden size-14 place-items-center text-fg transition-opacity duration-300 lg:grid ${open ? "opacity-0" : "opacity-100"}`}
         >
           <Burger />
         </button>
+      )}
+      {collapsed && !open && (
+        <div aria-hidden onMouseEnter={() => wide() && setOpen(true)} className="fixed inset-y-0 left-0 z-10 hidden w-2 lg:block" />
       )}
       <aside
         data-lenis-prevent
         data-collapsed={collapsed}
         data-open={open}
-        onMouseLeave={() => collapsed && wide() && setOpen(false)}
-        className={`border-b border-line ${aside}`}
+        className={`border-line ${aside}`}
       >
-        <div className="flex items-center justify-between px-4 py-3 lg:block lg:px-6 lg:pb-5 lg:pt-8">
-          <Link href="/" aria-label={t("nav.home")} className="inline-block text-fg">
+        {/* Telefonda yuqori panel (logo qatori) yo'q: faqat suzuvchi MENU tugmasi qoladi. */}
+        <div className="hidden lg:block lg:px-6 lg:pb-5 lg:pt-8">
+          <Link href="/" aria-label={t("nav.home")} className="inline-block text-fg lg:invisible" >
             <Logo className="h-6 w-auto lg:h-7" />
           </Link>
         </div>
@@ -84,7 +104,7 @@ export function SidebarShell({ children }: { children: ReactNode }) {
           id="site-nav"
           data-open={open}
           inert={!open && collapsed ? true : undefined}
-          className={`fixed inset-0 z-50 overflow-y-auto bg-bg px-6 pb-28 pt-8 transition-[clip-path,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:visible lg:static lg:z-auto lg:translate-y-0 lg:overflow-visible lg:bg-transparent lg:px-6 lg:pb-8 lg:pt-0 lg:transition-none lg:[clip-path:none] ${
+          className={`fixed inset-0 z-50 overflow-y-auto bg-bg px-6 pb-28 pt-20 transition-[clip-path,visibility] duration-[650ms] ease-[cubic-bezier(0.22,1,0.36,1)] lg:visible lg:static lg:z-auto lg:translate-y-0 lg:overflow-visible lg:bg-transparent lg:px-6 lg:pb-8 lg:pt-0 lg:transition-none lg:[clip-path:none] ${
             open
               ? "visible [clip-path:circle(150vmax_at_calc(100%-3.75rem)_calc(100%-4.25rem))]"
               : "invisible [clip-path:circle(0px_at_calc(100%-3.75rem)_calc(100%-4.25rem))]"
@@ -93,6 +113,6 @@ export function SidebarShell({ children }: { children: ReactNode }) {
           {children}
         </div>
       </aside>
-    </>
+    </div>
   );
 }

@@ -52,7 +52,9 @@ export default async function PhotoPage({ params }: Props) {
 
   return (
     <article>
-      <div className="flex justify-center sm:px-4 lg:pt-8">
+      {/* Flow'da ochilgan surat kabi: fon (--panel) rasmdan sahifa oxirigacha, chetdan-chetgacha. */}
+      <div className="min-h-dvh border-y border-line bg-[var(--panel)] pb-12 pt-5">
+      <div className="flex justify-center sm:px-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`/media/${photo.id}.jpg`} alt={photo.title} width={photo.width} height={photo.height} className="h-auto w-full sm:max-h-[calc(100dvh-7rem)] sm:w-auto sm:max-w-full" />
       </div>
@@ -90,6 +92,7 @@ export default async function PhotoPage({ params }: Props) {
           </div>
         </section>
       )}
+      </div>
     </article>
   );
 }

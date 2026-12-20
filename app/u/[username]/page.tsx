@@ -9,7 +9,7 @@ import { Avatar } from "@/components/avatar";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: Promise<{ username: string }> };
+type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ view?: string }> };
 
 export async function generateMetadata({ params }: Props) {
   const { username } = await params;
@@ -18,8 +18,9 @@ export async function generateMetadata({ params }: Props) {
   return { title: u?.name ?? t("profile.fallback") };
 }
 
-export default async function Profile({ params }: Props) {
+export default async function Profile({ params, searchParams }: Props) {
   const { username } = await params;
+  const view = (await searchParams).view === "flow" ? "flow" : "thumbs";
   const [{ t }, viewer] = await Promise.all([getT(), getUser()]);
   const user = await db.user.findUnique({
     where: { username },
@@ -35,6 +36,8 @@ export default async function Profile({ params }: Props) {
   ]);
   const own = viewer?.id === user.id;
   const ext = "text-muted hover:text-accent";
+  const viewCls = (on: boolean) => `inline-flex items-center gap-1.5 ${on ? "text-fg" : "text-muted hover:text-fg"}`;
+  const base = `/u/${user.username}`;
   const stats: [number, string][] = [
     [photos, t("profile.photos")],
     [likes, t("profile.likes")],
@@ -77,9 +80,23 @@ export default async function Profile({ params }: Props) {
           </dl>
         </div>
       </header>
+      {items.length > 0 && (
+        <div role="group" aria-label={t("home.viewLabel")} className="flex items-center justify-center gap-5 px-4 pb-6 text-sm">
+          <Link href={`${base}?view=flow`} aria-current={view === "flow" ? "true" : undefined} className={viewCls(view === "flow")}>
+            <svg width="11" height="11" viewBox="0 0 10 10" aria-hidden><rect width="10" height="10" fill="currentColor" /></svg>
+            {t("home.viewFlow")}
+          </Link>
+          <Link href={base} aria-current={view === "thumbs" ? "true" : undefined} className={viewCls(view === "thumbs")}>
+            <svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden>
+              <rect width="5" height="5" /><rect x="7" width="5" height="5" /><rect y="7" width="5" height="5" /><rect x="7" y="7" width="5" height="5" />
+            </svg>
+            {t("home.viewThumbs")}
+          </Link>
+        </div>
+      )}
       <div className="px-0 pb-12 sm:px-3">
         {items.length ? (
-          <GalleryGrid initial={items} nextCursor={nextCursor} username={user.username} loggedIn={!!viewer} />
+          <GalleryGrid key={view} initial={items} nextCursor={nextCursor} username={user.username} view={view} loggedIn={!!viewer} />
         ) : (
           <p className="py-16 text-center text-muted">{t("profile.none")}</p>
         )}
