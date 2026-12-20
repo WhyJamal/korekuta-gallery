@@ -65,11 +65,11 @@ export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
     );
   }
 
-  // Juda uzun (tik) suratda ramka ham rasm bilan birga uzayadi va sahifa skroll bo'ladi; qolgan suratlar ekranga sig'adi.
+  // Telefonda juda uzun (tik) suratda ramka rasm bilan birga uzayadi va butun sahifa skroll bo'ladi. Kompyuterda hamma surat ekranga sig'adi, skroll yo'q.
   const tall = photo.width / photo.height < 0.75;
   return (
-    <div className="flex min-h-dvh flex-col">
-      <div className={`flex flex-1 justify-center bg-soft p-2 sm:p-6 ${tall ? "items-start" : "items-center"}`}>
+    <div className="flex flex-col max-lg:pb-48 lg:h-dvh lg:overflow-hidden">
+      <div className={`flex flex-1 justify-center bg-soft p-2 sm:p-6 ${tall ? "items-start lg:items-center" : "items-center"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={photo.id}
@@ -77,11 +77,11 @@ export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
           alt={photo.title}
           width={photo.width}
           height={photo.height}
-          className={tall ? "h-auto max-w-full" : "h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full object-contain"}
+          className={tall ? "h-auto max-w-full lg:max-h-[calc(100dvh-9rem)] lg:w-auto lg:object-contain" : "h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full object-contain"}
         />
       </div>
-      {/* Buyruqlar doim ekran pastida ko'rinib turadi (uzun rasmda ham yuqorida qolib ketmaydi). */}
-      <div className="sticky bottom-0 z-10 grid items-center gap-3 border-t border-line bg-bg px-4 py-3 max-lg:pb-24 sm:grid-cols-[auto_1fr_auto] sm:gap-6 sm:px-6">
+      {/* Buyruqlar telefonda ekran pastiga qotirilgan (sahifa ichida alohida skroll yo'q), kompyuterda ostida turadi (uzun rasmda ham yuqorida qolib ketmaydi). */}
+      <div className="fixed inset-x-0 bottom-0 z-10 grid lg:static items-center gap-3 border-t border-line bg-bg px-4 py-3 max-lg:pb-24 sm:grid-cols-[auto_1fr_auto] sm:gap-6 sm:px-6">
         <button type="button" onClick={() => vote(-1)} disabled={busy} className="btn btn-ghost order-2 sm:order-none">
           {t("curate.reject")} <kbd className="text-xs text-muted">N</kbd>
         </button>
