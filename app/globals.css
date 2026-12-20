@@ -7,6 +7,8 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-soft: var(--soft);
+  --color-panel: var(--panel);
+  --color-skel: var(--skel);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
   --font-sans: "Montserrat", ui-sans-serif, system-ui, sans-serif;
@@ -19,6 +21,10 @@
   --muted: #737373;
   --line: #e6e6e6;
   --soft: #f2f2f2;
+  /* Lentada ochilgan surat paneli: sahifa fonidan aniq ajralib turadi */
+  --panel: #ecece8;
+  /* Skelet rangi: panel fonida ham aniq ko'rinadi */
+  --skel: #d6d6cf;
   --accent: #16c995;
   --danger: #d9331f;
   --ok: #0b7a5a;
@@ -32,6 +38,8 @@
   --muted: #8c8c8c;
   --line: #242424;
   --soft: #161616;
+  --panel: #171717;
+  --skel: #2b2b2b;
   --accent: #2be3ac;
   --danger: #ff5244;
   --ok: #4fe0b0;
@@ -275,6 +283,12 @@ body {
 }
 .flow > li {
   --dir: -1;
+  border-block: 1px solid transparent;
+  transition:
+    background-color 0.5s ease,
+    border-color 0.5s ease,
+    margin 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    padding 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .flow > li:nth-child(even) {
   --dir: 1;
@@ -282,6 +296,21 @@ body {
 .flow > li[data-open="true"] {
   --fw: min(88vw, 64rem);
   --fh: 82dvh;
+  /* Ochilganda rasm va ma'lumot bitta umumiy fonda turadi. */
+  background: var(--panel);
+  border-color: var(--line);
+  /* Fon butun eniga yoyiladi (chetdan-chetgacha), rasm va ma'lumot ichida o'rtada turadi. Yon padding ichkarida. */
+  padding: 1.25rem clamp(0.75rem, 3vw, 2.5rem) 0;
+  margin-inline: 0;
+}
+.flow > li[data-open="true"] .flow-img {
+  max-width: 100%;
+}
+/* Galereya sahifasi yon tomondan 0.75rem padding beradi (sm dan boshlab): fon shuni yeb, ekran chetigacha yetadi. */
+@media (min-width: 640px) {
+  .flow > li[data-open="true"] {
+    margin-inline: -0.75rem;
+  }
 }
 .flow-fig {
   width: fit-content;
@@ -437,4 +466,51 @@ html.lenis, html.lenis body { height: auto; }
 .badge-pop { animation: badge-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
 @media (prefers-reduced-motion: reduce) {
   .seal-shimmer, .seal-stamp, .badge-pop, .seal-sheen { animation: none; }
+}
+
+/* Brend loader (components/brand-loader.tsx). Asosiy holat = tayyor logotip, animatsiya o'chirilganda (reduced motion) shu ko'rinadi. */
+.bl-fill { opacity: 1; animation: bl-fill 2.8s ease infinite; }
+.bl-trace { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 0; animation: bl-trace 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.bl-dot { transform-box: fill-box; transform-origin: center; animation: bl-dot 2.8s cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+.bl-ring { opacity: 0; transform-box: fill-box; transform-origin: center; animation: bl-ring 2.8s ease-out infinite; }
+.bl-word { opacity: 0.45; animation: bl-word 2.8s ease infinite; }
+@keyframes bl-trace {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  42% { stroke-dashoffset: 0; opacity: 1; }
+  56% { stroke-dashoffset: 0; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes bl-fill {
+  0%, 36% { opacity: 0; }
+  52%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bl-dot {
+  0%, 50% { transform: scale(0); opacity: 1; }
+  62% { transform: scale(1.18); }
+  70%, 86% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+@keyframes bl-ring {
+  0%, 56% { transform: scale(1); opacity: 0; }
+  58% { opacity: 0.75; }
+  82%, 100% { transform: scale(2.7); opacity: 0; }
+}
+@keyframes bl-word {
+  0%, 40% { opacity: 0; }
+  62%, 86% { opacity: 0.45; }
+  100% { opacity: 0; }
+}
+
+/* Yuklanish yozuvi: oxiridagi uchta nuqta birin-ketin yonadi. Animatsiya o'chirilgan bo'lsa nuqtalar doimiy ko'rinadi. */
+.ld-dot {
+  display: inline-block;
+  animation: ld-on 1.2s ease-in-out infinite backwards;
+}
+.ld-dot:nth-child(2) { animation-delay: 0.2s; }
+.ld-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes ld-on {
+  0%, 10% { opacity: 0.15; }
+  30%, 62% { opacity: 1; }
+  90%, 100% { opacity: 0.15; }
 }

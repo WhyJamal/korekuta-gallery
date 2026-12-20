@@ -51,7 +51,7 @@ export function AwardShowcase() {
   if (pending) {
     return (
       <div className="mt-8" role="status" aria-live="polite">
-        <SealSkeleton />
+        <SealSkeleton label={t("grid.loading")} />
       </div>
     );
   }

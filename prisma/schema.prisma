@@ -18,6 +18,14 @@ model User {
   passwordHash String
   role         String   @default("MEMBER")
   createdAt    DateTime @default(now())
+  // Profil: avatar — fayl nomi (public/media/<avatar>.webp), qolganlari ixtiyoriy matn.
+  avatar       String?
+  bio          String   @default("")
+  location     String   @default("")
+  camera       String   @default("")
+  website      String   @default("")
+  instagram    String   @default("")
+  telegram     String   @default("")
   photos       Photo[]
   votes        Vote[]
   likes        Like[]

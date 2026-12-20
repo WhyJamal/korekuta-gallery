@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getPublished } from "@/lib/gallery";
 import { getUser } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 import { GalleryGrid } from "@/components/gallery-grid";
+import { Avatar } from "@/components/avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -19,18 +21,68 @@ export async function generateMetadata({ params }: Props) {
 export default async function Profile({ params }: Props) {
   const { username } = await params;
   const [{ t }, viewer] = await Promise.all([getT(), getUser()]);
-  const user = await db.user.findUnique({ where: { username }, select: { name: true, username: true, createdAt: true } });
+  const user = await db.user.findUnique({
+    where: { username },
+    select: { id: true, name: true, username: true, role: true, createdAt: true, avatar: true, bio: true, location: true, camera: true, website: true, instagram: true, telegram: true },
+  });
   if (!user) notFound();
-  const { items, nextCursor } = await getPublished({ username, viewerId: viewer?.id });
+  const published = { userId: user.id, status: "PUBLISHED" };
+  const [{ items, nextCursor }, photos, likes, awards] = await Promise.all([
+    getPublished({ username, viewerId: viewer?.id }),
+    db.photo.count({ where: published }),
+    db.like.count({ where: { photo: published } }),
+    db.photo.count({ where: { ...published, awardedAt: { not: null } } }),
+  ]);
+  const own = viewer?.id === user.id;
+  const ext = "text-muted hover:text-accent";
+  const stats: [number, string][] = [
+    [photos, t("profile.photos")],
+    [likes, t("profile.likes")],
+    [awards, t("profile.awards")],
+  ];
 
   return (
     <>
-      <div className="px-4 py-10 sm:px-6">
-        <h1 className="font-serif text-4xl">{user.name}</h1>
-        <p className="mt-1 text-muted">@{user.username} · {items.length ? t("profile.count", { n: `${items.length}${nextCursor ? "+" : ""}` }) : t("profile.none")}</p>
-      </div>
-      <div className="px-1.5 pb-12 sm:px-3">
-        <GalleryGrid initial={items} nextCursor={nextCursor} username={user.username} loggedIn={!!viewer} />
+      <header className="flex flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:gap-8 sm:px-6">
+        <Avatar name={user.name} avatar={user.avatar} size={120} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="font-serif text-4xl leading-tight">{user.name}</h1>
+            {user.role !== "MEMBER" && (
+              <span className="rounded-md border border-line px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted">{t(`role.${user.role}`)}</span>
+            )}
+            {own && <Link href="/settings" className="btn btn-ghost btn-sm">{t("profile.edit")}</Link>}
+          </div>
+          <p className="mt-1 text-muted">@{user.username}</p>
+          {user.bio && <p className="mt-4 max-w-[60ch] whitespace-pre-line leading-relaxed">{user.bio}</p>}
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+            {user.location && <span>{user.location}</span>}
+            {user.camera && <span>{user.camera}</span>}
+            <span>{t("profile.since", { d: user.createdAt.toISOString().slice(0, 7) })}</span>
+          </p>
+          {(user.website || user.instagram || user.telegram) && (
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+              {user.website && <a href={user.website} target="_blank" rel="noopener noreferrer nofollow" className={ext}>{user.website.replace(/^https?:\/\//, "")}</a>}
+              {user.instagram && <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className={ext}>Instagram @{user.instagram}</a>}
+              {user.telegram && <a href={`https://t.me/${user.telegram}`} target="_blank" rel="noopener noreferrer nofollow" className={ext}>Telegram @{user.telegram}</a>}
+            </p>
+          )}
+          <dl className="mt-6 flex gap-8">
+            {stats.map(([n, label]) => (
+              <div key={label}>
+                <dd className="font-serif text-3xl leading-none">{n}</dd>
+                <dt className="mt-1 text-xs uppercase tracking-wide text-muted">{label}</dt>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </header>
+      <div className="px-0 pb-12 sm:px-3">
+        {items.length ? (
+          <GalleryGrid initial={items} nextCursor={nextCursor} username={user.username} loggedIn={!!viewer} />
+        ) : (
+          <p className="py-16 text-center text-muted">{t("profile.none")}</p>
+        )}
       </div>
     </>
   );

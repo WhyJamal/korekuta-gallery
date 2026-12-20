@@ -155,6 +155,7 @@ export function GalleryGrid({ initial, nextCursor, category, username, awarded, 
                     {mounted.has(p.id) && (
                       <FlowDetail
                         id={p.id}
+                        ar={p.width / p.height}
                         onPatch={(x) => patch(p.id, x)}
                         onRemove={() => {
                           setOpenId(null);

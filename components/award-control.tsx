@@ -12,10 +12,14 @@ export function AwardControl({ id, value, onChanged }: { id: string; value: stri
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [target, setTarget] = useState<string | null>(null);
   const award = useAwardState();
+  // Tanlov darhol ko'rinib tursin (server yangilanguncha eski qiymatga qaytib ketmasin).
+  const shown = busy && target !== null ? target : award ? award.type ?? "" : value ?? "";
 
   async function change(next: string) {
     const type = next === "" ? null : next;
+    setTarget(next);
     setBusy(true);
     setError("");
     award?.start();
@@ -41,7 +45,7 @@ export function AwardControl({ id, value, onChanged }: { id: string; value: stri
   return (
     <label className="inline-flex items-center gap-2 text-sm text-muted">
       <span>{t("award.label")}</span>
-      <select value={value ?? ""} disabled={busy} onChange={(e) => change(e.target.value)} className="field !w-auto !py-1 text-sm text-fg">
+      <select value={shown} disabled={busy} onChange={(e) => change(e.target.value)} className="field !w-auto !py-1 text-sm text-fg">
         <option value="">{t("award.none")}</option>
         {AWARD_TYPES.map((tp) => (
           <option key={tp} value={tp}>{t(`award.${tp}`)}</option>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import "@fontsource/montserrat/400.css";
 import "@fontsource/montserrat/500.css";
 import "@fontsource/montserrat/600.css";
@@ -13,6 +13,7 @@ import { Sidebar } from "@/components/sidebar";
 import { TopBar } from "@/components/top-bar";
 import { ChromeProvider } from "@/components/chrome-state";
 import { Footer } from "@/components/footer";
+import { NavProgress } from "@/components/nav-progress";
 import { I18nProvider } from "@/lib/i18n/client";
 import { dicts } from "@/lib/i18n/dict";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -33,6 +34,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ThemeProvider>
           <I18nProvider locale={locale} dict={dicts[locale]}>
             <ChromeProvider>
+              <Suspense fallback={null}>
+                <NavProgress />
+              </Suspense>
               <div className="relative flex min-h-dvh flex-col lg:flex-row">
                 <Sidebar />
                 <TopBar />

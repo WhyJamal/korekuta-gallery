@@ -56,3 +56,18 @@ export async function removeImage(id: string) {
   }
   await Promise.all(names.map((f) => fs.rm(path.join(UPLOAD_DIR, f), { force: true })));
 }
+
+// Avatar: kvadrat 512 px WebP. Fayl nomi har safar yangi (kesh muammosi bo'lmasligi uchun), eskisi keyin o'chiriladi.
+export async function saveAvatar(stem: string, input: Buffer) {
+  const data = await sharp(input, { failOn: "error" })
+    .rotate()
+    .resize(512, 512, { fit: "cover", position: "attention" })
+    .webp({ quality: 84 })
+    .toBuffer();
+  await write(`${stem}.webp`, data, "image/webp");
+}
+
+export async function removeAvatar(stem: string) {
+  if (useBlob) return void (await del(`photos/${stem}.webp`));
+  await fs.rm(path.join(UPLOAD_DIR, `${stem}.webp`), { force: true });
+}

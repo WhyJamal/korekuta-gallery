@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "avatar" TEXT,
+ADD COLUMN     "bio" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "location" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "camera" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "website" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "instagram" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "telegram" TEXT NOT NULL DEFAULT '';

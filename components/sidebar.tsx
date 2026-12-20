@@ -4,6 +4,7 @@ import { NavLink } from "./nav-link";
 import { LangSwitch } from "./lang-switch";
 import { ThemeToggle } from "./theme-toggle";
 import { SignOutButton } from "./sign-out-button";
+import { Avatar } from "./avatar";
 import { getUser, isCurator } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 
@@ -30,9 +31,12 @@ export async function Sidebar() {
             <>
               <NavLink href="/upload" className={small}>{t("nav.upload")}</NavLink>
               <NavLink href="/my" className={small}>{t("nav.myPhotos")}</NavLink>
+              <NavLink href="/settings" className={small}>{t("nav.settings")}</NavLink>
               {isCurator(user.role) && <NavLink href="/curate" className={small}>{t("nav.queue")}</NavLink>}
               {user.role === "ADMIN" && <NavLink href="/admin" className={small}>{t("nav.admin")}</NavLink>}
-              <Link href={`/u/${user.username}`} className={`${small} text-muted`}>@{user.username}</Link>
+              <Link href={`/u/${user.username}`} className={`${small} flex items-center gap-2 text-muted`}>
+                <Avatar name={user.name} avatar={user.avatar} size={22} />@{user.username}
+              </Link>
               <SignOutButton />
             </>
           ) : (

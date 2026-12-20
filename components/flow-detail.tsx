@@ -6,19 +6,22 @@ import type { GalleryItem } from "@/lib/gallery";
 import type { PhotoDetail } from "@/lib/photo-detail";
 import { useT } from "@/lib/i18n/client";
 import { AwardBadge } from "./badges";
+import { LoadingLabel } from "./loading-dots";
 import { AwardProvider, AwardShowcase } from "./award-state";
 import { AwardControl } from "./award-control";
 import { LikeButton } from "./like-button";
 
 type Props = {
   id: string;
+  /** Rasm nisbati (eni / bo'yi): yuklanish ramkasi rasm eniga teng bo'lishi uchun. */
+  ar: number;
   onPatch: (patch: Partial<GalleryItem>) => void;
   onRemove: () => void;
   onClose: () => void;
 };
 
 // "Lenta" ko'rinishida surat bosilganda uning ostida joyida ochiladigan ma'lumot paneli.
-export function FlowDetail({ id, onPatch, onRemove, onClose }: Props) {
+export function FlowDetail({ id, ar, onPatch, onRemove, onClose }: Props) {
   const t = useT();
   const [d, setD] = useState<PhotoDetail | null>(null);
   const [failed, setFailed] = useState(false);
@@ -81,18 +84,28 @@ export function FlowDetail({ id, onPatch, onRemove, onClose }: Props) {
 
   if (failed) return <p className="py-10 text-center text-sm text-danger">{t("err.generic")}</p>;
   if (!d) {
+    // Rasm pastiga ulangan ramka: rasm bilan bir xil o'ramda (md:pr-7) turadi, shuning uchun chap/o'ng chetlari rasm bilan mos tushadi.
+    // Foni yo'q (shaffof), faqat chetlari chizilgan; yuqori chizig'i yo'q, rasm tagiga yopishib turadi.
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-center gap-3 py-12" aria-busy="true">
-        <div className="h-7 w-56 animate-pulse rounded bg-soft" />
-        <div className="h-4 w-72 animate-pulse rounded bg-soft" />
-        <span className="sr-only">{t("grid.loading")}</span>
+      <div className="pb-8">
+        <div className="mx-auto w-fit max-w-full md:pr-7">
+          <div
+            role="status"
+            aria-busy="true"
+            className="flex h-20 max-w-full items-center justify-center border border-t-0 border-line"
+            style={{ width: `min(var(--fw), calc(var(--fh) * ${ar}))` }}
+          >
+            <LoadingLabel label={t("grid.loading")} className="text-[13px] text-muted" />
+          </div>
+        </div>
       </div>
     );
   }
 
   const textBtn = "text-sm text-muted hover:text-fg disabled:opacity-50";
   return (
-    <div className="mx-auto max-w-3xl px-2 pb-14 pt-8">
+    <div className="pb-10 pt-8">
+      <div className="mx-auto max-w-3xl">
       <AwardProvider initial={d.award}>
       <div className="flex flex-col items-center text-center">
         <h2 className="text-[1.7rem] font-light leading-tight">{d.title}</h2>
@@ -173,6 +186,7 @@ export function FlowDetail({ id, onPatch, onRemove, onClose }: Props) {
           </ul>
         </section>
       )}
+      </div>
     </div>
   );
 }
