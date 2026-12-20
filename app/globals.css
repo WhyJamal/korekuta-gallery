@@ -272,7 +272,13 @@ body {
 }
 /* Telefon (1x.com mobil ko'rinishi): rasm eni 85%, chetlarda padding yo'q, navbat bilan chap va o'ng chetga yopishadi. */
 @media (max-width: 767px) {
+  /* Telefonda navbat bilan chetga siljigan rasmlar sahifani eniga kengaytirib yubormasligi uchun kesib qo'yamiz (clip: sticky va skrollga tegmaydi). */
+  html,
+  body {
+    overflow-x: clip;
+  }
   .flow {
+    overflow-x: clip;
     --fw: 85vw;
     --fh: 125vw;
     gap: 5rem;

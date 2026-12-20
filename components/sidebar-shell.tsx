@@ -56,9 +56,9 @@ export function SidebarShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="contents" onMouseLeave={() => collapsed && wide() && setOpen(false)}>
-      {/* Logo kompyuterda ham, telefonda ham doim shu joyda turadi (fonsiz): panel/menyu uning orqasidan kirib-chiqadi. */}
-      <Link href="/" aria-label={t("nav.home")} className="fixed left-6 top-7 z-[55] inline-block text-fg lg:top-8 lg:z-40">
-        <Logo className="h-7 w-auto" />
+      {/* Logo kompyuterda ham, telefonda ham doim shu joyda turadi (fonsiz): panel/menyu uning orqasidan kirib-chiqadi. Telefonda menyu yopiq bo'lsa kichik, ochilganda kattalashadi. */}
+      <Link href="/" aria-label={t("nav.home")} className={`fixed left-6 z-[55] flex h-6 items-center text-fg transition-[top] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:top-8 lg:z-40 lg:inline-block lg:h-auto lg:transition-none ${open ? "top-7" : "top-4"}`}>
+        <Logo className={`w-auto transition-[height] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] lg:h-7 ${open ? "h-6" : "h-3.5"}`} />
       </Link>
       {collapsed && (
         <button

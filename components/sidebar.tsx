@@ -24,7 +24,7 @@ export async function Sidebar() {
         <NavLink href="/about" className={big}>{t("nav.about")}</NavLink>
       </nav>
       <div className="mt-3 flex flex-col items-start gap-3">
-        <span className="text-[13px]">{t("nav.members")}</span>
+        <NavLink href="/members" className="text-[13px]">{t("nav.members")}</NavLink>
         <LangSwitch />
         <div className="flex flex-col gap-0.5">
           {user ? (

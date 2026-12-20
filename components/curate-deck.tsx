@@ -68,7 +68,7 @@ export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
   // Telefonda juda uzun (tik) suratda ramka rasm bilan birga uzayadi va butun sahifa skroll bo'ladi. Kompyuterda hamma surat ekranga sig'adi, skroll yo'q.
   const tall = photo.width / photo.height < 0.75;
   return (
-    <div className="flex flex-col max-lg:pb-48 lg:h-dvh lg:overflow-hidden">
+    <div className="flex flex-col max-lg:min-h-[calc(100dvh-4.4rem)] max-lg:pb-48 lg:h-dvh lg:overflow-hidden">
       <div className={`flex flex-1 justify-center bg-soft p-2 sm:p-6 ${tall ? "items-start lg:items-center" : "items-center"}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -77,7 +77,7 @@ export function CurateDeck({ photos }: { photos: QueuePhoto[] }) {
           alt={photo.title}
           width={photo.width}
           height={photo.height}
-          className={tall ? "h-auto max-w-full lg:max-h-[calc(100dvh-9rem)] lg:w-auto lg:object-contain" : "h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full object-contain"}
+          className={tall ? "h-auto max-w-full lg:max-h-[calc(100dvh-9rem)] lg:w-auto lg:object-contain" : "h-auto max-h-[calc(100dvh-20rem)] w-auto max-w-full object-contain lg:max-h-[calc(100dvh-9rem)]"}
         />
       </div>
       {/* Buyruqlar telefonda ekran pastiga qotirilgan (sahifa ichida alohida skroll yo'q), kompyuterda ostida turadi (uzun rasmda ham yuqorida qolib ketmaydi). */}
