@@ -9,6 +9,6 @@ export async function generateMetadata() {
 }
 
 export default async function LoginPage() {
-  if (await getUser()) redirect("/");
+  if (await getUser()) redirect("/gallery");
   return <LoginForm />;
 }

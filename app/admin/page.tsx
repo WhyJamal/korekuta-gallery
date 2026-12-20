@@ -20,7 +20,7 @@ const TABS = ["queue", "photos", "users", "settings"];
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const [{ t }, user] = await Promise.all([getT(), getUser()]);
   if (!user) redirect("/login");
-  if (user.role !== "ADMIN") redirect("/");
+  if (user.role !== "ADMIN") redirect("/gallery");
   const { tab: requested } = await searchParams;
   const tab = requested && TABS.includes(requested) ? requested : "queue";
 

@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function CuratePage() {
   const user = await getUser();
   if (!user) redirect("/login");
-  if (!isCurator(user.role)) redirect("/");
+  if (!isCurator(user.role)) redirect("/gallery");
 
   // O'zingiz yuklagan va allaqachon ovoz bergan suratlar navbatga kirmaydi.
   const rows = await db.photo.findMany({

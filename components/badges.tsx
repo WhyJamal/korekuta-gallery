@@ -1,16 +1,8 @@
-import { FRAME, scallop } from "@/lib/seal-path";
+/* eslint-disable @next/next/no-img-element */
 // Umumiy badgelar: mukofot (oltin) va holat (nashr / kutilmoqda / rad etilgan). Uslublar globals.css dagi .badge-* sinflarida.
 export function AwardIcon({ className = "size-4", type = "gold" }: { className?: string; type?: string }) {
-  const lobes = type === "bronze" ? 10 : type === "silver" ? 12 : 14;
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
-      <path d={scallop(12, 12, 10.5, lobes)} fillOpacity="0.22" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
-      <g transform="translate(12 12) scale(0.052) translate(-128 -128)">
-        <path d={FRAME} />
-        <circle cx="108" cy="128" r="30" fill="var(--accent)" />
-      </g>
-    </svg>
-  );
+  const k = type === "silver" || type === "bronze" ? type : "gold";
+  return <img src={`/awards/mini-${k}.webp`} width={64} height={64} alt="" aria-hidden draggable={false} className={`${className} object-contain`} />;
 }
 
 const AWARD_TONE: Record<string, string> = { gold: "badge-gold", silver: "badge-silver", bronze: "badge-bronze" };

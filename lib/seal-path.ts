@@ -19,3 +19,14 @@ export function scallop(cx: number, cy: number, r: number, n: number, bulge = 0.
 
 // Brend belgisi (ramka) yo'li: logo.tsx dagi bilan bir xil, 40..216 oralig'ida.
 export const FRAME = "M40 40H216V216H40V184H184V72H40Z";
+
+// Ingichka o'tkir tishli kontur (skelet siluyeti uchun): n ta tish, tashqi radius ro, ichki radius ri.
+export function serrated(cx: number, cy: number, ro: number, ri: number, n: number): string {
+  let d = "";
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i * Math.PI) / n - Math.PI / 2;
+    const r = i % 2 === 0 ? ro : ri;
+    d += `${i === 0 ? "M" : "L"}${f(cx + r * Math.cos(a))} ${f(cy + r * Math.sin(a))}`;
+  }
+  return d + "Z";
+}

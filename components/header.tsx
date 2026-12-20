@@ -13,7 +13,7 @@ export async function Header() {
           <Logo className="h-6 w-auto" />
         </Link>
         <nav className="flex items-center gap-5 text-sm">
-          <Link href="/" className="hover:text-accent">Galereya</Link>
+          <Link href="/gallery" className="hover:text-accent">Galereya</Link>
           {user && <Link href="/upload" className="hover:text-accent">Yuklash</Link>}
           {user && isCurator(user.role) && <Link href="/curate" className="hover:text-accent">Kuratsiya</Link>}
           {user?.role === "ADMIN" && <Link href="/admin" className="hover:text-accent">Admin</Link>}
