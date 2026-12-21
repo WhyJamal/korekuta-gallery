@@ -338,11 +338,12 @@ body {
   transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Profil lentasi: rasmlar katta va markazda (ikki ustunga siljimaydi). */
+/* Profil lentasi: galereyadagidek chap-o'ng navbatlashadi, faqat ochilgan rasm kattaroq. */
 @media (min-width: 768px) {
-  .flow.flow-profile > li { --dir: 0; }
-  .flow.flow-profile > li:not([data-open="true"]) { --fw: calc(100cqw - 4rem); --fh: 92dvh; }
   .flow.flow-profile > li[data-open="true"] { --fw: 82vw; --fh: 92dvh; }
+  /* Yopiq holatda rasm katta, chap yoki o'ngga biroz siljiydi; chapdagilarning chap cheti va o'ngdagilarning o'ng cheti bitta chiziqda turadi. */
+  .flow.flow-profile > li:not([data-open="true"]) { --fw: 76cqw; --fh: 92dvh; }
+  .flow.flow-profile > li:not([data-open="true"]) .flow-fig { transform: translateX(calc(var(--dir) * (88cqw - 100%) / 2)); }
 }
 
 /* Profilda ochilgan panel o'ng ustunni ham qoplab, ekran chetigacha yoyiladi. */
