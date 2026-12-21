@@ -22,6 +22,8 @@ model User {
   avatar       String?
   bio          String   @default("")
   location     String   @default("")
+  // ISO 3166-1 alpha-2 kodi (bayroq va "Hududiy" bo'limi uchun).
+  country      String   @default("")
   camera       String   @default("")
   website      String   @default("")
   instagram    String   @default("")
@@ -30,6 +32,8 @@ model User {
   votes        Vote[]
   likes        Like[]
   comments     Comment[]
+  sent         Message[] @relation("sent")
+  inbox        Message[] @relation("inbox")
 }
 
 // status: PENDING | PUBLISHED | REJECTED
@@ -97,4 +101,19 @@ model Comment {
 model Setting {
   key   String @id
   value String
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  senderId    String
+  sender      User      @relation("sent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient   User      @relation("inbox", fields: [recipientId], references: [id], onDelete: Cascade)
+  subject     String
+  body        String
+  createdAt   DateTime  @default(now())
+  readAt      DateTime?
+
+  @@index([recipientId, createdAt])
+  @@index([senderId, createdAt])
 }

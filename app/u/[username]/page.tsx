@@ -5,7 +5,9 @@ import { getPublished } from "@/lib/gallery";
 import { getUser } from "@/lib/session";
 import { getT } from "@/lib/i18n/server";
 import { GalleryGrid } from "@/components/gallery-grid";
-import { Avatar } from "@/components/avatar";
+import { ShareLinks } from "@/components/share-links";
+import { ProfileSide } from "@/components/profile-side";
+import { countryName } from "@/lib/countries";
 
 export const dynamic = "force-dynamic";
 
@@ -20,87 +22,56 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function Profile({ params, searchParams }: Props) {
   const { username } = await params;
-  const view = (await searchParams).view === "flow" ? "flow" : "thumbs";
-  const [{ t }, viewer] = await Promise.all([getT(), getUser()]);
+  const overview = (await searchParams).view === "overview";
+  const [{ t, locale }, viewer] = await Promise.all([getT(), getUser()]);
   const user = await db.user.findUnique({
     where: { username },
-    select: { id: true, name: true, username: true, role: true, createdAt: true, avatar: true, bio: true, location: true, camera: true, website: true, instagram: true, telegram: true },
+    select: { id: true, name: true, username: true, createdAt: true, avatar: true, bio: true, location: true, country: true, camera: true, website: true, instagram: true, telegram: true },
   });
   if (!user) notFound();
   const published = { userId: user.id, status: "PUBLISHED" };
-  const [{ items, nextCursor }, photos, likes, awards] = await Promise.all([
-    getPublished({ username, viewerId: viewer?.id }),
-    db.photo.count({ where: published }),
-    db.like.count({ where: { photo: published } }),
-    db.photo.count({ where: { ...published, awardedAt: { not: null } } }),
-  ]);
-  const own = viewer?.id === user.id;
-  const ext = "text-muted hover:text-accent";
-  const viewCls = (on: boolean) => `inline-flex items-center gap-1.5 ${on ? "text-fg" : "text-muted hover:text-fg"}`;
-  const base = `/u/${user.username}`;
-  const stats: [number, string][] = [
-    [photos, t("profile.photos")],
-    [likes, t("profile.likes")],
-    [awards, t("profile.awards")],
-  ];
+
+  if (overview) {
+    const [{ items, nextCursor }, total, awards] = await Promise.all([
+      getPublished({ username, viewerId: viewer?.id }),
+      db.photo.count({ where: published }),
+      db.photo.count({ where: { ...published, awardedAt: { not: null } } }),
+    ]);
+    return (
+      <div className="px-0 pb-20 pt-16 text-center sm:px-3 lg:pt-28">
+        <h1 className="font-serif text-5xl italic">{t("ov.title", { name: user.name })}</h1>
+        <p className="mt-6 text-lg">{t("ov.count", { p: total, a: awards })}</p>
+        <Link href={`/u/${user.username}`} className="btn btn-primary mt-6">{t("ov.back")}</Link>
+        <div className="mt-16 text-left">
+          <GalleryGrid key="overview" initial={items} nextCursor={nextCursor} username={user.username} view="thumbs" loggedIn={!!viewer} />
+        </div>
+      </div>
+    );
+  }
+
+  const [{ items, nextCursor }, count] = await Promise.all([getPublished({ username, viewerId: viewer?.id }), db.photo.count({ where: published })]);
+  const { id, createdAt, ...person } = user;
 
   return (
-    <>
-      <header className="flex flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:gap-8 sm:px-6">
-        <Avatar name={user.name} avatar={user.avatar} size={120} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <h1 className="font-serif text-4xl leading-tight">{user.name}</h1>
-            {user.role !== "MEMBER" && (
-              <span className="rounded-md border border-line px-2 py-0.5 text-[11px] uppercase tracking-wide text-muted">{t(`role.${user.role}`)}</span>
-            )}
-            {own && <Link href="/settings" className="btn btn-ghost btn-sm">{t("profile.edit")}</Link>}
-          </div>
-          <p className="mt-1 text-muted">@{user.username}</p>
-          {user.bio && <p className="mt-4 max-w-[60ch] whitespace-pre-line leading-relaxed">{user.bio}</p>}
-          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
-            {user.location && <span>{user.location}</span>}
-            {user.camera && <span>{user.camera}</span>}
-            <span>{t("profile.since", { d: user.createdAt.toISOString().slice(0, 7) })}</span>
-          </p>
-          {(user.website || user.instagram || user.telegram) && (
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-              {user.website && <a href={user.website} target="_blank" rel="noopener noreferrer nofollow" className={ext}>{user.website.replace(/^https?:\/\//, "")}</a>}
-              {user.instagram && <a href={`https://instagram.com/${user.instagram}`} target="_blank" rel="noopener noreferrer nofollow" className={ext}>Instagram @{user.instagram}</a>}
-              {user.telegram && <a href={`https://t.me/${user.telegram}`} target="_blank" rel="noopener noreferrer nofollow" className={ext}>Telegram @{user.telegram}</a>}
-            </p>
-          )}
-          <dl className="mt-6 flex gap-8">
-            {stats.map(([n, label]) => (
-              <div key={label}>
-                <dd className="font-serif text-3xl leading-none">{n}</dd>
-                <dt className="mt-1 text-xs uppercase tracking-wide text-muted">{label}</dt>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </header>
-      {items.length > 0 && (
-        <div role="group" aria-label={t("home.viewLabel")} className="flex items-center justify-center gap-5 px-4 pb-6 text-sm">
-          <Link href={`${base}?view=flow`} aria-current={view === "flow" ? "true" : undefined} className={viewCls(view === "flow")}>
-            <svg width="11" height="11" viewBox="0 0 10 10" aria-hidden><rect width="10" height="10" fill="currentColor" /></svg>
-            {t("home.viewFlow")}
-          </Link>
-          <Link href={base} aria-current={view === "thumbs" ? "true" : undefined} className={viewCls(view === "thumbs")}>
-            <svg width="13" height="13" viewBox="0 0 12 12" fill="currentColor" aria-hidden>
-              <rect width="5" height="5" /><rect x="7" width="5" height="5" /><rect y="7" width="5" height="5" /><rect x="7" y="7" width="5" height="5" />
-            </svg>
-            {t("home.viewThumbs")}
-          </Link>
-        </div>
-      )}
-      <div className="px-0 pb-12 sm:px-3">
+    <div className="flex flex-col">
+      {/* z-10: ochilgan surat paneli o'ngdagi ism va tugmalar ustidan o'tadi. */}
+      <div className="relative z-10 min-w-0 pb-12 sm:px-3 lg:mr-52">
         {items.length ? (
-          <GalleryGrid key={view} initial={items} nextCursor={nextCursor} username={user.username} view={view} loggedIn={!!viewer} />
+          <GalleryGrid key={user.username} initial={items} nextCursor={nextCursor} username={user.username} view="flow" loggedIn={!!viewer} profile />
         ) : (
-          <p className="py-16 text-center text-muted">{t("profile.none")}</p>
+          <p className="py-24 text-center text-muted">{t("profile.none")}</p>
         )}
+        {items.length > 0 && <ShareLinks path={`/u/${user.username}`} gallery />}
       </div>
-    </>
+      <ProfileSide
+        key={user.username}
+        user={person}
+        countryLabel={user.country ? countryName(user.country, locale) : ""}
+        joined={new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }).format(createdAt)}
+        published={count}
+        own={viewer?.id === id}
+        loggedIn={!!viewer}
+      />
+    </div>
   );
 }

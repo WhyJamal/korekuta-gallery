@@ -1,3 +1,4 @@
+import "flag-icons/css/flag-icons.min.css";
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
 import "@fontsource/montserrat/400.css";

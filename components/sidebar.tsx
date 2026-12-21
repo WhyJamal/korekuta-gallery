@@ -1,3 +1,4 @@
+import { db } from "@/lib/db";
 import Link from "next/link";
 import { SidebarShell } from "./sidebar-shell";
 import { NavLink } from "./nav-link";
@@ -13,6 +14,7 @@ const small = "block text-[13px] leading-[1.3] hover:text-accent";
 
 export async function Sidebar() {
   const [user, { t }] = await Promise.all([getUser(), getT()]);
+  const unread = user ? await db.message.count({ where: { recipientId: user.id, readAt: null } }) : 0;
   return (
     <SidebarShell>
       <Link href="/search" className="mb-7 block w-[174px] border-b border-fg pb-1 text-[11px] uppercase tracking-[0.15em] text-muted hover:text-fg">
@@ -30,6 +32,8 @@ export async function Sidebar() {
           {user ? (
             <>
               <NavLink href="/upload" className={small}>{t("nav.upload")}</NavLink>
+              <NavLink href="/activity" className={small}>{t("activity.title")}</NavLink>
+              <NavLink href="/messages" className={small}>{t("msg.inbox")}{unread ? ` (${unread})` : ""}</NavLink>
               <NavLink href="/my" className={small}>{t("nav.myPhotos")}</NavLink>
               <NavLink href="/settings" className={small}>{t("nav.settings")}</NavLink>
               {isCurator(user.role) && <NavLink href="/curate" className={small}>{t("nav.queue")}</NavLink>}

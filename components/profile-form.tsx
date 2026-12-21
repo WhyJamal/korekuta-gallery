@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Flag } from "./flag";
 import { Avatar } from "./avatar";
 import { useT } from "@/lib/i18n/client";
 
-export type ProfileInitial = { name: string; avatar: string | null; bio: string; location: string; camera: string; website: string; instagram: string; telegram: string };
+export type ProfileInitial = { name: string; avatar: string | null; bio: string; location: string; country: string; camera: string; website: string; instagram: string; telegram: string };
 
 // Vercel so'rov hajmi ~4.5 MB bilan cheklangani uchun katta rasmni yuborishdan oldin brauzerda kichraytiramiz.
 async function shrink(file: File): Promise<File> {
@@ -29,7 +30,7 @@ async function errOf(res: Response, fallback: string) {
   return (await res.json().catch(() => ({}))).error ?? fallback;
 }
 
-export function ProfileForm({ initial }: { initial: ProfileInitial }) {
+export function ProfileForm({ initial, countries }: { initial: ProfileInitial; countries: (readonly [string, string])[] }) {
   const t = useT();
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -79,8 +80,8 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
     e.preventDefault();
     setSaving(true);
     setMsg(null);
-    const { name, bio, location, camera, website, instagram, telegram } = form;
-    const res = await fetch("/api/me", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, bio, location, camera, website, instagram, telegram }) });
+    const { name, bio, location, country, camera, website, instagram, telegram } = form;
+    const res = await fetch("/api/me", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, bio, location, country, camera, website, instagram, telegram }) });
     setSaving(false);
     if (!res.ok) return setMsg({ ok: false, text: await errOf(res, t("err.generic")) });
     setMsg({ ok: true, text: t("settings.saved") });
@@ -133,6 +134,18 @@ export function ProfileForm({ initial }: { initial: ProfileInitial }) {
           <p className="mt-1 text-right text-xs text-muted">{form.bio.length}/280</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label htmlFor="p-country" className="label">{t("settings.country")}</label>
+            <div className="flex items-center gap-3">
+              <Flag code={form.country} className="text-2xl" />
+              <select id="p-country" value={form.country} onChange={(e) => setForm((f) => ({ ...f, country: e.target.value }))} className="field">
+                <option value="">{t("settings.countryNone")}</option>
+                {countries.map(([code, name]) => (
+                  <option key={code} value={code}>{name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
           <div>
             <label htmlFor="p-loc" className="label">{t("settings.location")}</label>
             <input id="p-loc" value={form.location} onChange={set("location")} maxLength={60} className="field" />

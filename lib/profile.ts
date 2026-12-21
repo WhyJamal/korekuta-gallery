@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { COUNTRY_CODES } from "./countries";
 
 export const avatarSrc = (avatar: string | null | undefined) => (avatar ? `/media/${avatar}.webp` : null);
 
@@ -29,6 +30,7 @@ export const profileSchema = z.object({
   name: z.string().trim().min(2, "err.nameShort").max(60),
   bio: z.string().trim().max(280),
   location: z.string().trim().max(60),
+  country: z.string().refine((v) => v === "" || COUNTRY_CODES.includes(v), "err.invalid"),
   camera: z.string().trim().max(80),
   website,
   instagram: handle,

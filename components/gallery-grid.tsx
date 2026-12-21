@@ -19,11 +19,13 @@ type Props = {
   sort?: Sort;
   view?: View;
   loggedIn?: boolean;
+  /** Profil sahifasi: katta, markazdagi rasmlar, yonida faqat sarlavha. */
+  profile?: boolean;
 };
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-export function GalleryGrid({ initial, nextCursor, category, username, awarded, curator, sort, view = "thumbs", loggedIn = false }: Props) {
+export function GalleryGrid({ initial, nextCursor, category, username, awarded, curator, sort, view = "thumbs", loggedIn = false, profile = false }: Props) {
   const t = useT();
   const [items, setItems] = useState(initial);
   const [cursor, setCursor] = useState(nextCursor);
@@ -99,7 +101,7 @@ export function GalleryGrid({ initial, nextCursor, category, username, awarded, 
   return (
     <>
       {view === "flow" ? (
-        <ul className="flow">
+        <ul className={profile ? "flow flow-profile" : "flow"}>
           {items.map((p) => {
             const open = openId === p.id;
             return (
@@ -136,8 +138,14 @@ export function GalleryGrid({ initial, nextCursor, category, username, awarded, 
                       className="absolute bottom-0 right-0 hidden max-h-[70%] overflow-hidden text-[11px] leading-tight transition-opacity duration-300 [writing-mode:vertical-rl] md:block"
                       style={{ opacity: open ? 0 : 1 }}
                     >
-                      <b className="font-semibold">{p.author.name}</b>
-                      <span className="text-muted"> {p.title}</span>
+                      {profile ? (
+                        <b className="rotate-180 text-base font-semibold">{p.title}</b>
+                      ) : (
+                        <>
+                          <b className="font-semibold">{p.author.name}</b>
+                          <span className="text-muted"> {p.title}</span>
+                        </>
+                      )}
                     </Link>
                   </div>
                   <div style={collapse(!open)} aria-hidden={open} inert={open}>

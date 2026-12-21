@@ -338,6 +338,18 @@ body {
   transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Profil lentasi: rasmlar katta va markazda (ikki ustunga siljimaydi). */
+@media (min-width: 768px) {
+  .flow.flow-profile > li { --dir: 0; }
+  .flow.flow-profile > li:not([data-open="true"]) { --fw: calc(100cqw - 4rem); --fh: 92dvh; }
+  .flow.flow-profile > li[data-open="true"] { --fw: 82vw; --fh: 92dvh; }
+}
+
+/* Profilda ochilgan panel o'ng ustunni ham qoplab, ekran chetigacha yoyiladi. */
+@media (min-width: 1024px) {
+  .flow.flow-profile > li[data-open="true"] { margin-right: calc(-13rem - 0.75rem); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

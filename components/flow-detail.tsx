@@ -10,6 +10,7 @@ import { LoadingLabel } from "./loading-dots";
 import { AwardProvider, AwardShowcase } from "./award-state";
 import { AwardControl } from "./award-control";
 import { LikeButton } from "./like-button";
+import { ShareLinks } from "./share-links";
 
 type Props = {
   id: string;
@@ -170,6 +171,8 @@ export function FlowDetail({ id, ar, onPatch, onRemove, onClose }: Props) {
           <p className="mt-6 text-sm text-muted"><Link href="/login" className="underline">{t("comments.login")}</Link></p>
         )}
       </section>
+
+      <ShareLinks path={`/photo/${d.id}`} />
 
       {d.more.length > 0 && (
         <section className="mt-14">
