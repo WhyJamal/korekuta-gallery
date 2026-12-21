@@ -75,8 +75,8 @@ export function SidebarShell({ children }: { children: ReactNode }) {
           <Burger />
         </button>
       )}
-      {collapsed && !open && (
-        <div aria-hidden onMouseEnter={() => wide() && setOpen(true)} className="fixed inset-y-0 left-0 z-10 hidden w-2 lg:block" />
+      {collapsed && (
+        <div aria-hidden onMouseEnter={() => wide() && setOpen(true)} className="fixed inset-y-0 left-0 z-20 hidden w-5 lg:block" />
       )}
       <aside
         data-lenis-prevent
