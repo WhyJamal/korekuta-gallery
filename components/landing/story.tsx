@@ -4,7 +4,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { DEFAULT_STORY } from "@/lib/landing-defaults";
+import { DEFAULT_HERO, DEFAULT_STORY } from "@/lib/landing-defaults";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -13,7 +13,8 @@ type Props = { photo?: { id: string; title: string; width: number; height: numbe
 
 // Qora bo'lim: tik surat ochilib (clip-path) boradi, matn so'zma-so'z yorishadi (skroll bilan).
 export function Story({ title, text }: Props) {
-  const img = DEFAULT_STORY;
+  // Yangi hero tik tog' suratini ishlatgani uchun bu yerda ikkinchi, qora-oq tog' surati ko'rsatiladi (takrorlanmasin).
+  const img = { ...DEFAULT_STORY, src: DEFAULT_HERO, title: "Snow ridge" };
   const root = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -56,7 +57,7 @@ export function Story({ title, text }: Props) {
             alt={img.title}
             width={img.width}
             height={img.height}
-            className="h-[26rem] w-auto max-w-[18rem] object-cover will-change-transform lg:h-[30rem]"
+            className="h-[26rem] w-auto max-w-[18rem] object-cover object-[58%_50%] will-change-transform lg:h-[30rem]"
           />
         </div>
         <div data-copy className="max-w-md lg:text-left">
